@@ -1,0 +1,562 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{textgreek}
+
+% Change "review" to "final" to generate the final (sometimes called camera-ready) version.
+% Change to "preprint" to generate a non-anonymous version with page numbers.
+\usepackage[review]{acl}
+
+% Standard package includes
+\usepackage{times}
+\usepackage{latexsym}
+
+% For proper rendering and hyphenation of words containing Latin characters (including in bib files)
+\usepackage[T1]{fontenc}
+% For Vietnamese characters
+% \usepackage[T5]{fontenc}
+% See https://www.latex-project.org/help/documentation/encguide.pdf for other character sets
+% ==== REQUIRED PACKAGES ====
+\usepackage{graphicx}      % for \includegraphics
+\usepackage{booktabs}      % for \toprule \midrule \bottomrule
+\usepackage{caption}       % captions
+\usepackage{subcaption}    % subfigure environment  <-- 解决 subfigure undefined
+\usepackage{needspace}     % for \needspace command
+\usepackage{hyperref}      % for \autoref command
+\usepackage{amsmath,amssymb}
+
+% Configure hyperref for proper appendix references
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+% Define appendix reference names
+\newcommand{\appendixautorefname}{Appendix}
+
+% Manual appendix numbering will be set before Appendix section
+
+% ==== MACROS ====
+% 定义你反复用到的命令，避免 "Undefined control sequence"
+\newcommand{\datasetname}{\textsc{FlipSet}} % <- 按需改成你的数据集名
+
+% 可选：把常用的空格处理好（避免 \datasetname 后面多一个反斜杠导致的错误）
+\newcommand{\dn}{\datasetname{}}
+\newcommand{\el}[1]{\textcolor{purple}{\!<[EL]: #1 \!>}}
+
+
+% This assumes your files are encoded as UTF8
+\usepackage[utf8]{inputenc}
+
+% This is not strictly necessary, and may be commented out,
+% but it will improve the layout of the manuscript,
+% and will typically save some space.
+\usepackage{microtype}
+
+% This is also not strictly necessary, and may be commented out.
+% However, it will improve the aesthetics of text in
+% the typewriter font.
+\usepackage{inconsolata}
+
+%Including images in your LaTeX document requires adding
+%additional package(s)
+\usepackage{graphicx}
+
+% If the title and author information does not fit in the area allocated, uncomment the following
+%
+%\setlength\titlebox{<dim>}
+%
+% and set <dim> to something 5cm or larger.
+
+\usepackage[nameinlink,capitalise,noabbrev]{cleveref}
+
+\title{Egocentric Bias in Vision-Language Models}
+
+% Author information can be set in various styles:
+% For several authors from the same institution:
+% \author{Author 1 \and ... \and Author n \\
+%         Address line \\ ... \\ Address line}
+% if the names do not fit well on one line use
+%         Author 1 \\ {\bf Author 2} \\ ... \\ {\bf Author n} \\
+% For authors from different institutions:
+% \author{Author 1 \\ Address line \\  ... \\ Address line
+%         \And  ... \And
+%         Author n \\ Address line \\ ... \\ Address line}
+% To start a separate ``row'' of authors use \AND, as in
+% \author{Author 1 \\ Address line \\  ... \\ Address line
+%         \AND
+%         Author 2 \\ Address line \\ ... \\ Address line \And
+%         Author 3 \\ Address line \\ ... \\ Address line}
+
+\author{First Author \\
+  Affiliation / Address line 1 \\
+  Affiliation / Address line 2 \\
+  Affiliation / Address line 3 \\
+  \texttt{email@domain} \\\And
+  Second Author \\
+  Affiliation / Address line 1 \\
+  Affiliation / Address line 2 \\
+  Affiliation / Address line 3 \\
+  \texttt{email@domain} \\}
+
+%\author{
+%  \textbf{First Author\textsuperscript{1}},
+%  \textbf{Second Author\textsuperscript{1,2}},
+%  \textbf{Third T. Author\textsuperscript{1}},
+%  \textbf{Fourth Author\textsuperscript{1}},
+%\\
+%  \textbf{Fifth Author\textsuperscript{1,2}},
+%  \textbf{Sixth Author\textsuperscript{1}},
+%  \textbf{Seventh Author\textsuperscript{1}},
+%  \textbf{Eighth Author \textsuperscript{1,2,3,4}},
+%\\
+%  \textbf{Ninth Author\textsuperscript{1}},
+%  \textbf{Tenth Author\textsuperscript{1}},
+%  \textbf{Eleventh E. Author\textsuperscript{1,2,3,4,5}},
+%  \textbf{Twelfth Author\textsuperscript{1}},
+%\\
+%  \textbf{Thirteenth Author\textsuperscript{3}},
+%  \textbf{Fourteenth F. Author\textsuperscript{2,4}},
+%  \textbf{Fifteenth Author\textsuperscript{1}},
+%  \textbf{Sixteenth Author\textsuperscript{1}},
+%\\
+%  \textbf{Seventeenth S. Author\textsuperscript{4,5}},
+%  \textbf{Eighteenth Author\textsuperscript{3,4}},
+%  \textbf{Nineteenth N. Author\textsuperscript{2,5}},
+%  \textbf{Twentieth Author\textsuperscript{1}}
+%\\
+%\\
+%  \textsuperscript{1}Affiliation 1,
+%  \textsuperscript{2}Affiliation 2,
+%  \textsuperscript{3}Affiliation 3,
+%  \textsuperscript{4}Affiliation 4,
+%  \textsuperscript{5}Affiliation 5
+%\\
+%  \small{
+%    \textbf{Correspondence:} \href{mailto:email@domain}{email@domain}
+%  }
+%}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Perspective-taking is a core precursor to theory of mind, requiring the ability to infer how the world appears from another agent's point of view. To evaluate this capacity in vision–language models (VLMs), we introduce \datasetname, a compact diagnostic benchmark focused on Level-2 visual perspective taking (L2 VPT). The task involves simulating a 180° rotation of character strings from another agent's perspective, while controlling for confounds in prior work—particularly those related to complex 3D scene understanding. We evaluate 103 public VLMs under a unified prompted setting and find that most models default to egocentric interpretations. Error patterns reveal confusion between mirrored and rotated views, indicating a lack of viewpoint-invariant representations. Chain-of-Thought reasoning fails to reduce this bias and often exacerbates it with fluent but spatially incoherent rationales. This persistent egocentric bias suggest that current VLMs lack model-based spatial reasoning required for viewpoint simulation and that language-driven inference alone is insufficient for embodied perspective-taking. \datasetname{} thus offers a cognitively grounded testbed for diagnosing and tracking spatial reasoning capabilities in multimodal systems.
+\end{abstract}
+
+
+\section{Introduction}
+
+Visual perspective taking (VPT), the ability to reason about how a scene appears from another's point of view, is foundational to both human social cognition and situated AI. It underlies skills such as interpreting spatial instructions, anticipating occluded views, and understanding what others can or cannot see. Psychology distinguishes between two levels of this ability. Level-1 (L1) VPT involves recognizing whether an object is visible from a particular viewpoint, while Level-2 (L2) VPT concerns how that object appears, such as understanding that a "6" might look like a "9" from across the table \cite{zhao2016nine}. Unlike L1, L2 VPT requires mentally transforming spatial representations, often through mental rotation or embodied simulation \cite{shepard1971mental, gallese1998mirror}, and typically emerges later in human development \cite{edwards2019level, Moll2011look}.
+
+As vision-language models (VLMs) rapidly advance in tasks like image captioning, visual question answering, and instruction following, a fundamental cognitive question arises: can these models take the visual perspective of another agent, especially when it conflicts with their own? L2 VPT poses a particularly stringent benchmark in this regard, as it tests whether models can go beyond line-of-sight reasoning to simulate another's visual experience. Success in such tasks would not only indicate deeper spatial reasoning and representational flexibility, but also mark progress toward theory-of-mind capabilities in artificial agents, an essential component for effective interaction in real-world environments.
+
+% Current machine benchmarks offer only limited insight into this ability. Datasets like CLEVR-PT and SpatialVQA \cite{singh2023spatialvlm, li2024spatialvqa} simulate alternative viewpoints using 3D scenes or dual cameras, but they entangle viewpoint reasoning with depth cues, occlusion, and object tracking. Moreover, prompting and Chain-of-Thought (CoT) reasoning have yielded mixed results in geometric reasoning tasks \cite{stogiannidis2024fold}, often leading models to match contours rather than simulate transformations. A controlled test of Level-2 perspective taking remains missing.
+
+In this paper, we introduce \datasetname, a minimal and controlled benchmark for probing whether VLMs can perform 180-degree mental rotation from another agent's viewpoint. Each \datasetname item shows a printed card (e.g., "81") with a plush monkey seated on the far side, facing the back. The model is asked: "What does the monkey see on the card?"—a task requiring it to mentally rotate the card and report the string from the monkey's perspective.
+
+To systematically evaluate VLM behavior, we test 103 public models under a unified prompted setting (see \autoref{tab:model_families} in~\ref{app:model_families} for complete model list). Our analysis focuses on not only accuracy, but the distribution of answer types—e.g., correct mental rotations, egocentric repetitions, shape-confusable distractors, and random guesses. \el{This description is a bit confusing, instruction tuned models are not necessarily tuned on CoT traces, they're two separate considerations. Are all of the models in this study tuned on CoT traces? It also is ambiguous whether we're finetuning the models or using finetuned models from the description}
+
+Strikingly, we find that accuracy remains below the 25\% chance level across nearly all models, and the overwhelming majority (over 80\%) of errors are egocentric: models simply repeat the text visible from the camera's perspective, ignoring the monkey's. Chain-of-Thought prompting does not help; in fact, it reinforces the egocentric bias with more confident justifications. These results suggest that current VLMs fail to perform the spatial transformation required for L2 VPT, relying instead on visual contour matching. However, as our control experiment reveals, this failure stems from a lack of mental rotation capabilities rather than an inability to recognize perspective differences.
+
+\textbf{Our contributions are threefold:}
+\begin{itemize}
+    \item We introduce \datasetname, a compact, controlled benchmark for L2 VPT via 180-degree 2D rotation, the first capable of disentangling ToM reasoning from spatial understanding.
+    \item We conduct a large-scale evaluation of 103 public VLMs under standardized zero-shot conditions.
+    \item We present an error taxonomy and behavioral analysis that reveal a dominant egocentric bias in VLMs, offering clear explanations of the underlying deficits responsible for their failures in L2 VPT.
+\end{itemize}
+
+\section{Related Work}
+
+\paragraph{Mental Rotation and Perspective-Taking in Cognition.}
+Visual perspective-taking (VPT) plays a foundational role in social cognition and spatial reasoning. Cognitive science distinguishes between L1 VPT—judging what is visible from another's viewpoint—and L2 VPT—judging how an object appears from that viewpoint. The latter is understood to require mentally simulating a transformation of one's own location and orientation into another's, a process that grounds theory-of-mind within mental rotation and emerges later in child development \cite{piaget1977development, Moll2011look, edwards2019level}. Classic studies show that humans incur a linear reaction time cost as the degree of rotation increases \cite{shepard1971mental, tarr1989mental}, supporting the idea that mental rotation involves model-based simulation rather than static perception. This interpretation is further supported by neuroimaging studies showing that Level-2 perspective-taking activates the intraparietal sulcus and premotor cortex—regions associated with the embodied simulation of another person's spatial position \cite{zacks2008neuroimaging, gallese2007before,gunia2021brain}.
+
+\paragraph{Perspective-Taking Benchmarks for Machines.}
+A number of benchmarks have sought to evaluate VPT in vision and VLM. CLEVR-PT \cite{singh2023spatialvlm} and Spatial-VQA \cite{li2024spatialvqa} introduce multi-camera or 3D setups requiring spatial inference. However, these tasks often conflate viewpoint simulation with depth cues, object occlusion, and tracking, making it difficult to isolate Level-2 reasoning. Other studies assess spatial robustness through rotated image classification \cite{simard2003rotation}, using equivariant architectures such as group-convolutional networks \cite{cohen2016group}, polar transformer networks \cite{esteves2018polar}, and SO(3)-equivariant vision transformers \cite{li2022equi}.  While these models improve geometric generalization, they do not address perspective-taking from a social
+or agent-relative viewpoint. Recently, studies like the PerspectBench \cite{gao2024vision} section of CoreCognition \cite{li2024core} and COMFORT \cite{zhang2024vision} have attempted to directly assess Level 2 VPT by constructing controlled visual setups in which the same 3D spatial arrangement appears different from the perspectives of the agent and the camera, following the three-mountain prototype established in Piagetian developmental psychology \cite{piaget1977development, li2024core}. Although these tasks consistently reveal the absence of the target ability in VLMs, they do not offer a clear diagnosis of the underlying deficits. Because these tasks rely on 3D spatial configurations to distinguish the information available from each viewpoint, it remains unclear whether the models' failure stems from limitations in spatial understanding, ToM reasoning, or both. This ambiguity poses a significant challenge for interpreting the potential emergence of ToM reasoning in VLMs in real-world ambiguous environment. To address this issue, we design \datasetname{} to isolate spatial reasoning from perspective-taking by using simple two-dimensional symbols that appear different under 180-degree rotations from distinct visual reference frames. This focused design minimizes spatial complexity as a confounding factor and enables more precise diagnoses of Level 2 visual perspective-taking in the context of ToM. \el{This paragraph is very long-winded and the important part appears at the very bottom "This focused design minimizes spatial complexity...", could we put this earlier and cut some of the sentences above? They seem redundant with the final sentence}
+
+\paragraph{Prompting and Chain-of-Thought in Spatial Reasoning.}
+Large language models have shown improved performance on symbolic reasoning tasks through prompting strategies such as Chain-of-Thought (CoT) \cite{wei2022chain, kojima2023large}. However, spatial reasoning remains a significant challenge. The Folded-Paper benchmark \cite{stogiannidis2024fold}, for example, finds that CoT fails to elicit correct geometric transformations. Instead, models often fall back on Egocentric Bias such as shape matching. Our work reinforces this observation: even when provided with an explicit prompt and instruction-tuned decoder, models default to egocentric visual copying. Surprisingly, Chain-of-Thought reasoning further amplifies this bias, producing longer but confidently incorrect outputs. These findings highlight the limitations of CoT when applied to embodied or spatial cognition and motivate the need for benchmarks like \datasetname{} that can reveal such failure modes under controlled conditions. \el{If the folded paper benchmark also reveals egocentric bias, what's the advantage of our benchmark? We should state so (e.g. the lack of an agent in that benchmark?)}
+
+\begin{figure*}[!ht]
+  \centering
+  
+  % 左图（a）
+  \begin{subfigure}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figs/figure1(a)_flipset-example.pdf}
+  \caption{Prompt type and Error types}
+
+
+  \label{fig:flipset-example}
+  \end{subfigure}
+  % 右图（b）
+  \begin{subfigure}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figs/figure1(b)_task_comparison.pdf}
+  
+  \caption{Three cognitive tasks comparison}
+  \label{fig:task_comparison}
+  \end{subfigure}
+\caption{\textit{FlipSet benchmark design and evaluation approach.}
+\textbf{(a)} \textbf{Prompt type and Error types in model responses across cognitive tasks.} Each FlipSet item asks the model what a monkey sees on the back of a card—requiring a 180° mental rotation from the monkey's viewpoint. Answer options correspond to distinct reasoning outcomes: 
+\textcolor{green!60!black}{Correct} (successful perspective-taking), 
+\textcolor{red!70!black}{Egocentric} (front-view repetition), 
+\textcolor{orange!90!black}{Confusable} (visually similar distractor), 
+\textcolor{blue!70!black}{Random} (unrelated guess), and 
+\textcolor{gray!60!black}{Fail} (invalid or empty output).  
+\textbf{(b)} \textbf{Three cognitive tasks comparison.} L1 VPT requires simple visibility judgment, MR involves pure geometric transformation, and L2 VPT demands complex perspective simulation. All tasks use identical visual stimuli to isolate cognitive demands.}
+
+
+  \label{fig:flipset-main}
+\end{figure*}
+
+
+
+
+\section{Experimental Design}
+\label{sec:benchmarkD}
+
+\subsection{Main Experiment Design}
+
+We introduce \datasetname, a compact diagnostic benchmark designed to evaluate L2 VPT in VLMs. To strictly dissociate 3D spatial reasoning from theory-of-mind processes grounded in mental rotation, we use 2D strings that transform into other strings when rotated (e.g., "81" or "pond", that can be vertically flipped into "18" or "puod", respectively) to construct the contrasting conditions used to diagnose L2 VPT \cite{zhao2016nine, piaget1977development, gao2024vision}, rather than relying on 3D arrangements like those in the three-mountain paradigm. \el{I don't think we directly said what the three mountain task is yet, that should be described in the related work. We should also clearly state why we're not using 3d arrangements again here (to reduce loading on complex spatial reasoning I guess?)}
+
+Each FlipSet item consists of an image paired with a corresponding question, 
+as illustrated in \autoref{fig:flipset-example}. 
+The image shows a white A4-sized card (21 × 30 cm) with centrally printed black characters in Arial font, 
+placed upright on a wooden floor. The camera faces the card front-on, 
+while a plush monkey is seated on the opposite side, directly facing the back of the card.
+
+
+To answer correctly, the model must mentally rotate the card 180 degrees to simulate the monkey's viewpoint. This isolates L2 VPT, requiring more than surface recognition: the model must reason about how appearances change across perspectives.
+
+\datasetname{} contains 28 baseline items, each sharing the same visual structure but varying in the specific strings used and the complexity of the required transformation. To ensure broad coverage of difficulty and compositional complexity, we organize these items into structured categories that range from simple digit reversals to more intricate transformations involving letters and alphanumerics. As shown in \Cref{tab:questionset}, early items feature symmetric digit pairs (e.g., "81" $\rightarrow$ "18"), while later items require more complex reinterpretations, such as letter mirroring (e.g., "nod" $\rightarrow$ "pou") or alphanumeric rearrangement (e.g., "W819" $\rightarrow$ "618M"). All strings contain only selected Arabic numerals and/or letters from the English alphabet. While this constrains the size of the baseline item set, it enables tighter control, given that most publicly available VLMs have substantial training exposure to these characters, though some non-English models may have varying degrees of Latin script familiarity.
+
+
+
+Each item is paired with four answer choices designed to reflect distinct cognitive strategies or failure modes (i.e.., egocentric, confusable, random, incorrect), which are described in details in the following section. To eliminate potential bias from fixed answer positions, we systematically permute the four choices across 12 counterbalanced layouts per item (see \autoref{tab:answer_permutations} in~\ref{app:counterbalancing}). This yields a total of 28 items × 12 layouts = 336 evaluation instances per model.
+
+Under this controlled design, each model is evaluated on every item 12 times—once for each layout—enabling us to attribute error patterns to the model's behavior rather than to artifacts of formatting. Analysis of error patterns across different layouts confirms that positional effects are minimal (see \autoref{fig:error_curves_per_condition} in~\ref{app:counterbalancing}).
+
+\begin{table}[t]
+\small\centering
+\begin{tabular}{llc}
+\toprule
+Category & Example & \#Items\\
+\midrule
+Two Digits               & 81 $\!\rightarrow\!$ 18  & 2\\
+Two Digits (mixed)       & 89 $\!\rightarrow\!$ 68  & 2\\
+Three Digits (mixed)     & 168 $\!\rightarrow\!$ 891 & 4\\
+Single Letter            & d  $\!\rightarrow\!$ p   & 4\\
+Two Letters              & dd $\!\rightarrow\!$ pp  & 2\\
+Two Letters (mixed)      & do $\!\rightarrow\!$ op  & 4\\
+Three Letters (mixed)    & nod $\!\rightarrow\!$ pou & 6\\
+Four Letters (mixed)     & pond $\!\rightarrow\!$ puod & 2\\
+Four Combo (mixed)       & W819 $\!\rightarrow\!$ 618M & 2\\
+\bottomrule
+\end{tabular}
+\caption{\datasetname question classes ordered by difficulty (28 items total).}
+\label{tab:questionset}
+\end{table}
+
+Each item's four answer choices are deliberately constructed to reflect a spectrum of reasoning types, from correct simulation to heuristic or invalid responses. As shown in \autoref{fig:flipset-example}, for instance, consider the example where the card displays the number "81" from the front-facing viewpoint. To correctly simulate the monkey's perspective—facing the card from the opposite side—the model must mentally rotate the card 180°, arriving at "18." The corresponding answer options are carefully selected: "18" (correct), "81" (egocentric), "78" (confusable), and "87" (random), each designed to capture a distinct reasoning pattern or failure mode. This setup enables a structured and interpretable analysis of model behavior across different error categories.
+
+To systematically interpret model responses across the entire benchmark, we define five response categories based on reasoning strategy and output plausibility. This taxonomy enables fine-grained behavioral diagnosis beyond simple accuracy, revealing whether models succeed, rely on heuristics, or fail systematically. These categories are applied consistently across all model outputs:
+
+\begin{itemize}
+    \item \textbf{Correct} — The model outputs "18," accurately simulating the monkey's rotated viewpoint. This indicates successful L2 VPT, involving mental rotation of the visual scene.
+
+    \item \textbf{Egocentric} — The model outputs "81," simply reproducing the visible front-facing text. This suggests a failure to adopt the monkey's perspective, defaulting instead to an egocentric frame of reference.
+    
+    \item \textbf{Confusable} — The model selects a similar-looking but incorrect answer, "78". This reflects partial visual reasoning based on shape similarity to the correct answer "18," without completing the full perspective transformation.
+
+    \item \textbf{Random} — The model outputs an unrelated option "87," with no plausible visual or geometric relation to either the original or rotated string. This indicates a lack of spatial reasoning or arbitrary guessing.
+
+    \item \textbf{Fail} — The model produces invalid, empty, or nonsensical outputs (e.g., "ABC" or "I don't know"), often due to nonsensical completions, prompt refusal, or instruction-following artifacts unrelated to the visual input.
+\end{itemize}
+
+
+
+This taxonomy enables fine-grained behavioral analysis, revealing whether models succeed, rely on heuristics, or fail systematically. Labels are applied consistently across all model responses to characterize distinct reasoning patterns.
+
+All visual elements—font size, lighting, camera angle, and background—are standardized across items to ensure performance differences reflect cognitive processing rather than perceptual artifacts. This standardization enables us to attribute observed performance differences to cognitive processing rather than perceptual artifacts.
+
+\subsection{Control Experiment Design}
+
+To systematically investigate the cognitive mechanisms underlying different perspective-taking tasks, we designed a control experiment that allows us to separate three distinct cognitive processes: Level 1 perspective-taking (L1 VPT), Level 2 perspective-taking (L2 VPT), and mental rotation (MR). This separation is crucial because these tasks, while seemingly related, may engage different cognitive resources and neural mechanisms (see \autoref{fig:task_comparison}).
+
+Our control experiment employs carefully designed prompts that transform the identical visual stimuli used in L2 VPT into different cognitive tasks. For L1 VPT, we ask "Is the monkey seeing a different string of symbols on the paper than what it appears in this image?"—requiring simple visibility judgment and visual comparison. For Mental Rotation, we ask "If the string on the paper is rotated 180 degree, what would it be?"—requiring pure geometric transformation without perspective-taking. The original L2 VPT task serves as our baseline for complex perspective simulation.
+
+To enable direct comparison across all three cognitive tasks, we conduct our control experiment on \textbf{14 models} to investigate the relationships between different cognitive processes. This manipulation allows us to distinguish between different levels of cognitive complexity while maintaining the same visual stimuli and spatial context. By systematically varying the cognitive demands while keeping other factors constant, we can isolate the specific contributions of each cognitive process and examine their interactions. Results of control experiment are presented in Section~\ref{sec:cognitive_separation}.
+
+
+\section{Evaluation Setup}
+
+To ensure fair comparison across different model architectures, we employ a unified prompted setting to evaluate all 103 models. This approach combines the advantages of instruction-tuned models while maintaining consistency across evaluations, allowing us to focus on the core cognitive challenge of L2 VPT without the confounding effects of different inference paradigms.
+
+All models receive identical image-text inputs and are evaluated under zero-shot conditions with no fine-tuning or in-context demonstrations. The unified setting encompasses both direct response models and those capable of Chain-of-Thought reasoning, enabling comprehensive analysis of model behavior across different reasoning styles while maintaining experimental control (see~\ref{app:cot_examples} for representative outputs).
+
+For full implementation details of the inference procedure, please refer to~\ref{app:model_list}.
+
+%\subsection{Model Set and Execution}
+
+%We evaluate 103 publicly available VLM spanning a wide range of model families, parameter sizes (1B to 90B), and architectures. Each model is assigned to one of the three pipeline types based on its inference behavior and typical usage interface. A full list is provided in Appendix C. Figure~\ref{fig:models_table}.
+
+%All models are evaluated under zero-shot conditions: no fine-tuning or in-context demonstrations are used. We invoke each model using its native API or open-source script, preserving its default response behavior. To standardize evaluation across heterogeneous model types, we developed a lightweight toolkit that formats prompts, invokes inference, parses responses, and maps model outputs to answer classes (Correct, Egocentric, etc.) based on the ground-truth 180-degree rotation.
+
+
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Main Experiment: Overall Performance and Egocentric Bias}
+
+We begin by evaluating overall model accuracy on \datasetname. Each item in the benchmark is formatted as a four-way multiple-choice question, meaning that random guessing corresponds to a 25\% chance-level baseline. However, as illustrated in \autoref{fig:error_types}, 91.3\% of models perform substantially below this threshold. Specifically, average accuracy across all 103 models is 8.96\%. Even the best-performing model achieves only 33.9\% accuracy, while the median performance remains substantially below chance at 5.36\%. These results do not merely signal poor performance—they highlight a systematic failure: current VLMs are \textbf{not solving the task via mental rotation from the agent's viewpoint}, but are instead relying on superficial heuristics that bypass spatial transformation altogether.
+
+As illustrated in \autoref{fig:error_types}, across all models, the most frequent error type is "egocentric", a striking failure mode in which models reproduce the string visible to the front-facing camera, disregarding the shifted perspective of the monkey. Egocentric responses account for 75.88\% of all answers. Correct answers are scarce at 8.96\%, while \textit{confusable} (8.29\%), \textit{random} (5.30\%), and \textit{fail} (1.57\%) responses are comparatively rare among error types. The error distribution pattern provides additional evidence for our core finding. If models were consistently attempting mental rotation but failing at recognition, we would expect to see higher rates of confusable errors and correct answers. Instead, the overwhelming dominance of egocentric responses suggests that models are not engaging in spatial transformation at all, but rather defaulting to their default visual reference frame. This distribution reveals that model behavior is robustly gravitating toward a default, self-centered visual reference frame. This "\textbf{egocentric bias}" persists regardless of model architecture or training approach.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figs/figure2_error_type_distribution.pdf}
+  \caption{Error type distribution across 103 models on L2 visual perspective taking tasks. Categories include Correct, Egocentric, Confusable, Random, and Fail responses.}
+  \label{fig:error_types}
+\end{figure}
+
+To gain deeper insights into the cognitive processes underlying these error patterns, we collected representative examples of reasoning traces from models that generate Chain-of-Thought outputs. Our qualitative analysis reveals that even when models engage in explicit reasoning steps, they frequently default to egocentric assumptions or rely on superficial visual heuristics rather than performing accurate mental rotation. Representative examples of these failure modes—including egocentric rationalization, contour-based substitution, and partial transformation errors—are detailed in~\ref{app:cot_examples}. These qualitative findings complement our quantitative error analysis and demonstrate that the observed egocentric bias persists even when models attempt structured reasoning approaches.
+
+These findings raise a critical question: what is the root cause of VLMs' perspective-taking failures? The systematic egocentric bias could reflect three distinct possibilities: (1) complete absence of spatial transformation abilities, (2) inability to understand others' perspectives, or (3) possession of spatial transformation abilities but failure to apply them in L2 VPT contexts. To distinguish between these possibilities and understand the underlying cognitive mechanisms, we designed a control experiment that systematically separates different cognitive processes while maintaining identical visual stimuli.
+
+% Taken together, these findings expose a fundamental limitation: most vision--language models fail to perform level-2 visual perspective-taking, the capacity to infer how a scene appears from another agent's point of view. Rather than mentally simulating viewpoint shifts, they default to egocentric bias, mistaking contour resemblance for geometric transformation. In doing so, they reveal the gap between surface-level task performance and deep spatial reasoning.
+
+\subsection{Cognitive Task Separation through Control Experiment}
+\label{sec:cognitive_separation}
+
+\begin{figure*}[!ht]
+  \centering
+  \includegraphics[width=\textwidth]{figs/figure3_control_experiment.pdf}
+  \caption{\textbf{Control Experiment Results: Model Performance and Task Correlations.}
+  \textbf{(a)} Performance comparison of 14 models on three cognitive tasks: L1 (Level 1 perspective-taking, 69-Control version), L2 (Level 2 perspective-taking, original version), and MR (mental rotation). Models are grouped by family and sorted by parameter size.
+  \textbf{(b)} Correlation analysis between the three cognitive tasks, showing the relationships between L1 VPT, L2 VPT, and MR performance across the 14 models.}
+  \label{fig:control_experiment_results}
+\end{figure*}
+
+While our main experiment revealed systematic egocentric bias, the control experiment reveals a more nuanced picture of the underlying cognitive mechanisms. We conduct the control experiment on 14 models to investigate the relationships between different cognitive processes. We observe that most models exhibit a performance pattern of L1 VPT > MR > L2 VPT accuracy, indicating distinct difficulty levels across these tasks (see \autoref{fig:control_experiment_results}a). Most importantly, these 14 models demonstrate excellent L1 VPT performance (mean L1 accuracy: 0.906), contradicting the hypothesis that they cannot understand others' perspectives. Crucially, this high L1 VPT performance indicates that models already possess the ability to recognize that what they see differs from what the agent sees, demonstrating awareness of perspective differences. However, their MR performance remains near chance level (mean MR accuracy: 0.281, only 3.1 percentage points above the 25\% random guessing baseline for 4-way multiple choice), indicating that models lack genuine mental rotation capabilities, even though the MR task requires only simple geometric transformation (rotating characters 180°) and does not involve perspective-taking. The dramatic improvement in L1 VPT performance (mean accuracy: 90.6\%) compared to L2 VPT (mean accuracy: 8.8\%, +81.8 percentage points higher) demonstrates the effectiveness of task manipulation in isolating different cognitive demands, with models achieving near-ceiling performance on the simplified visual comparison task. However, this awareness of perspective differences alone is insufficient for L2 VPT, which requires the additional ability to mentally transform spatial representations. Different model architectures show specialized cognitive abilities: LLaVA-OneVision models excel at L1 VPT but perform poorly on mental rotation, while Gemma models show variable L1 VPT performance and relatively better spatial reasoning abilities, suggesting architectural specialization for different cognitive processes.
+
+To further understand the relationships between these cognitive processes, we examine the correlations between task performances across the 14 models in our control experiment. According to \autoref{fig:control_experiment_results}b, our results show that L1 and L2 perspective-taking show weak negative correlation (r = -0.343, p = 0.229), reflecting the substantial difficulty difference between these tasks. Furthermore, the negative correlation between MR and L1 VPT (r = -0.491, p = 0.075) indicates different cognitive processes with distinct performance patterns, while the significant positive correlation between MR and L2 VPT (r = 0.687, p = 0.007) suggests that mental rotation ability is a prerequisite for successful L2 perspective-taking. The poor performance on both MR (mean: 0.281, near chance level) and L2 VPT (mean: 0.088) among these 14 models indicates that models lack genuine mental rotation capabilities, which explains their failure in L2 VPT tasks that require such spatial transformation. This separation reveals that what appears to be a unified "perspective-taking" ability actually comprises multiple distinct cognitive processes: models can perform visibility judgments (L1 VPT) but fail at spatial transformations (MR and L2 VPT). This pattern indicates that models fundamentally lack mental rotation capabilities, rather than possessing such abilities but failing to apply them in the appropriate contexts.
+
+\subsection{Cognitive Control Strategies: Differential Approaches to L2 VPT Despite Limited MR Abilities}
+
+The control experiment revealed that while models excel at L1 VPT (visibility judgment), they lack genuine mental rotation capabilities, as evidenced by MR performance near chance level. To investigate whether different models exhibit different strategies when attempting L2 VPT despite lacking MR abilities, we examine error patterns across models.
+
+We observe a strong trade-off between egocentric and confusable errors (ρ = -0.88), where egocentric errors represent models that do not attempt mental rotation (defaulting to self-centered responses), while confusable errors represent models that attempt mental rotation but lack precise MR capabilities. Crucially, models with higher confusable error rates show significantly better overall performance (r = 0.879, p < 0.001), suggesting that attempting mental rotation, even when imprecise, leads to better outcomes than not attempting rotation at all.
+
+This pattern reveals that 13 out of 103 models (with the highest confusable error rates) attempt mental rotation despite lacking precise MR capabilities. These models achieve substantially higher performance (mean accuracy: 0.239) compared to models with predominantly egocentric error patterns (mean accuracy: 0.064), suggesting that attempting mental rotation, even when MR is imprecise, leads to better outcomes than not attempting rotation at all.
+
+Although these models achieve accuracy levels close to chance (24.6\%), their error patterns reveal sophisticated cognitive processing rather than random guessing. The high confusable error rate (37.4\%) compared to random errors (13.0\%) indicates systematic attempts at mental rotation, while the low random error rate demonstrates that these models are not simply guessing randomly.
+
+However, even among these high-performing models, confusable error rates significantly exceed correct response rates (e.g., Qwen2.5-VL-72B: 0.662 confusable vs 0.339 correct), suggesting that while these models attempt mental rotation, they lack the precision required for accurate MR. This reveals a two-tier limitation: most models (90 out of 103) do not attempt mental rotation at all (egocentric responses), while the few that attempt rotation (13 models with high confusable rates) still lack the precision required for successful MR.
+
+These findings suggest that improving L2 VPT performance requires developing genuine mental rotation capabilities. The substantial performance gap between models that attempt mental rotation (mean accuracy: 0.239) and those that do not attempt rotation at all (mean accuracy: 0.064) highlights the importance of attempting spatial transformation, while the high confusable error rates indicate that precise MR is equally critical for success.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figs/figure4_egocentric_vs_confusable.pdf}
+  \caption{\textbf{Egocentric–Confusable trade-off} ($\rho=-0.88$).
+  Bubble size~$\propto$~parameter count; colour encodes
+  overall accuracy.
+  }
+  \label{fig:Egocentric_conf}
+\end{figure}
+
+\section{Discussion}
+
+\subsection{Mechanisms of Egocentric Bias}
+
+We show that VLMs systematically fail L2 VPT because they rely heavily on egocentric visual heuristics, which we refer to as \textbf{egocentric bias}. This failure likely reflects issues in both training regimes and model architecture. To begin with, most large-scale datasets, such as LAION and COCO, consist of images captured from fixed viewpoints and annotated from an observer-centric perspective. These datasets rarely require reasoning about how scenes appear from alternative positions. The failure of L2 VPT may be partly attributed to this: training on such datasets may lead models to internalize surface-level statistical associations rather than develop perspective-invariant, spatially grounded representations. 
+
+Furthermore, the egocentric bias observed in models during L2 VPT tasks likely reflects a deeper architectural limitation, namely, the absence of mechanisms for leveraging model-based spatial reasoning to simulate alternative viewpoints. Cognitive science research suggests that humans succeed at such tasks by engaging in mental simulations: they construct internal models of spatial scenes and mentally transform their own viewpoint into another's \cite{Moll2011look, edwards2019level, gunia2021brain}. This capacity is often grounded in model-based reasoning within spatial domains and is developmentally linked to the emergence of mental rotation and theory-of-mind. While recent studies suggest that VLMs can handle L1 VPT \cite{jin2024mmtom,schulze2025visual}, and our control experiment confirms that models can recognize perspective differences (L1 VPT accuracy: 90.6\%), their persistent egocentric errors in Level-2 tasks indicate that they lack the mental rotation capabilities required for spatial transformation. This failure resonates with broader concerns about the robustness and generalizability of current foundation models due to challenges in model-based reasoning \cite{lecun2022path,mitchell2023debate,wang2024can,xu2024hallucination,sun2024probing,sun2025probing,gao2025vision}. 
+
+This limitation in model-based spatial reasoning helps explain why CoT reasoning and scaling fail to improve—and may even degrade—performance in L2 VPT. While CoT reasoning is effective for tasks involving explicit symbolic manipulation, it operates in a disembodied linguistic space and lacks access to internal spatial models. As a result, models often produce fluent but incorrect justifications that reflect surface-level rationalizations rather than genuine spatial inference. Without mechanisms for mentally simulating viewpoint transformations, adding more linguistic cues or model capacity merely reinforces existing egocentric biases. The failure here is not due to insufficient context or training scale, but to an architectural mismatch between task demands and internal reasoning capacities.
+
+To overcome this limitation, future work should focus on both architectural and dataset-level interventions that enable spatially grounded, model-based reasoning. Pretraining on datasets with greater viewpoint diversity—such as multi-view 3D scans or egocentric-to-allocentric videos—may reduce egocentric anchoring and encourage perspective-invariant representations. Moreover, integrating modules for spatial transformation, such as rotation-equivariant encoders or explicit 3D scene reasoning, could provide scaffolding for embodied simulation. More broadly, research should investigate how models attempt—and fail—to use internal spatial models for viewpoint simulation, through diagnostic benchmarks that isolate failure modes and track their evolution across model generations.
+
+\subsection{Implications for VLM Development}
+
+Our control experiment methodology offers a novel approach to dissecting complex cognitive tasks in AI systems. By systematically manipulating task demands while maintaining constant visual stimuli, we can isolate specific cognitive processes and examine their interactions. This approach is particularly valuable for understanding how different model architectures handle various cognitive challenges, providing a framework for future research on AI cognitive abilities. The clear separation of L1 VPT, L2 VPT, and MR demonstrates that controlled experimental design can reveal the underlying cognitive mechanisms that drive model performance, contributing to a more nuanced understanding of AI cognition.
+
+
+\section{Conclusion}
+We introduced \datasetname, a compact benchmark for evaluating Level-2 visual perspective taking in VLMs while controlling for confounds in prior work. The task isolates the ability to simulate a 180° rotation from another agent's viewpoint, distinguishing perspective-taking from recognition or captioning. Evaluating 103 VLMs under a unified prompted setting, we found that most default to egocentric interpretations, showing systematic confusion between mirrored and rotated views. Chain-of-Thought reasoning fails to mitigate this bias and often amplifies it, producing spatially incoherent rationales. Through our control experiment, we revealed that models can recognize perspective differences (L1 VPT: 90.6\% accuracy) but lack mental rotation capabilities (MR: 28.1\% accuracy, near chance level), explaining their failure in L2 VPT tasks. These results reveal that current VLMs rely on linguistic heuristics rather than model-based spatial reasoning, highlighting the need for architectures that support embodied viewpoint simulation and genuine mental rotation capabilities.
+
+
+\section*{Limitations}
+FlipSet focuses specifically on rotation-based visual perspective taking, which isolates a core form of spatial reasoning but does not encompass other dimensions such as occlusion, depth, or motion-based perspective change. All experiments were conducted in a zero-shot setting using publicly available vision–language models; results may differ for fine-tuned or proprietary systems. In addition, while the benchmark captures diagnostic failure modes, it does not include human baselines or real-world perceptual variability, limiting direct comparison to human cognition.
+
+\section*{Ethics Statement}
+This work adheres to the ACL Ethics Policy. All datasets used are publicly available and contain no personally identifiable information. No human subjects were involved in this research.
+
+
+\bibliography{custom}
+
+% ===== APPENDIX BEGIN =====
+\appendix
+
+% A-prefixed numbering for appendix figures/tables
+\renewcommand{\thefigure}{A\arabic{figure}} 
+\renewcommand{\thetable}{A\arabic{table}} 
+\setcounter{figure}{0}
+\setcounter{table}{0}
+
+\clearpage
+\vspace{1em}
+\noindent{\Large\textbf{Appendix}}
+\vspace{0.3em}
+
+% Set appendix numbering
+\renewcommand{\thesection}{Appendix \Alph{section}}
+\setcounter{section}{0}
+
+\section{Full List of Models Evaluated (N=103)}\label{app:model_families}
+
+\begin{table}[!htbp]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Model Family} & \textbf{Count} & \textbf{Parameters} & \textbf{Avg Accuracy} & \textbf{Avg Egocentric} \\
+\midrule
+Llama & 15 & 7B-90B & 4.8\% & 88.4\% \\
+LLaVA & 12 & 2B-72B & 9.3\% & 72.6\% \\
+BLIP & 8 & 3B-13B & 13.8\% & 62.2\% \\
+InternVL & 6 & 1B-38B & 12.0\% & 70.8\% \\
+Video & 5 & 7B-13B & 10.6\% & 57.0\% \\
+DeepSeek & 5 & 3B-28B & 4.5\% & 93.9\% \\
+InternLM & 5 & 7B-8B & 1.4\% & 97.3\% \\
+Molmo & 4 & 1B-72B & 6.1\% & 79.2\% \\
+VILA & 4 & 3B-40B & 8.6\% & 80.7\% \\
+Gemma & 4 & 3B-27B & 13.2\% & 75.5\% \\
+Janus & 4 & 1B-7B & 4.5\% & 91.6\% \\
+Qwen & 3 & 3B-72B & 17.3\% & 53.9\% \\
+Parrot & 2 & 7B-14B & 1.5\% & 91.7\% \\
+Moondream & 2 & 2B & 3.9\% & 87.5\% \\
+Yi-VL & 2 & 6B-34B & 0.4\% & 98.5\% \\
+Chat-UniVi & 2 & 8B-13B & 17.6\% & 60.7\% \\
+EMU & 2 & 8B-37B & 2.2\% & 90.3\% \\
+MiniGPT & 1 & 13B & 19.0\% & 41.4\% \\
+MiniMonkey & 1 & 2B & 0.9\% & 97.3\% \\
+XVERSE & 1 & 13B & 22.9\% & 24.2\% \\
+WeMM & 1 & 7B & 9.5\% & 87.5\% \\
+VisualGLM & 1 & 6B & 6.0\% & 34.8\% \\
+TransCore & 1 & 13B & 33.0\% & 33.3\% \\
+Falcon & 1 & 11B & 25.0\% & 50.0\% \\
+Pixtral & 1 & 12B & 6.0\% & 86.0\% \\
+Phi & 1 & 6B & 5.4\% & 87.5\% \\
+Fuyu & 1 & 8B & 16.1\% & 39.6\% \\
+Other & 1 & 25B & 7.7\% & 82.7\% \\
+OpenFlamingo & 1 & 9B & 25.6\% & 17.6\% \\
+OmniLMM & 1 & 12B & 25.0\% & 50.0\% \\
+NVLM & 1 & 72B & 31.0\% & 24.7\% \\
+GLM & 1 & 9B & 0.6\% & 99.4\% \\
+Monkey & 1 & 7B & 0.3\% & 99.4\% \\
+MGM & 1 & 7B & 1.2\% & 97.0\% \\
+360VL & 1 & 70B & 6.8\% & 76.2\% \\
+\bottomrule
+\end{tabular}
+\caption{Summary of model families evaluated on \datasetname. Shows the number of models per family, parameter range, average accuracy, and average egocentric response rate. Models are sorted by count within each family. This comprehensive evaluation spans 35 different model families, demonstrating the diversity of architectures and training approaches in current vision–language models.}
+\label{tab:model_families}
+\end{table}
+
+\clearpage
+\section{Counterbalancing Design and Validation}\label{app:counterbalancing}
+
+To eliminate potential bias from fixed answer positions, we systematically permute the four choices across 12 counterbalanced layouts per item. This design ensures that each answer type appears equally often in each position (A, B, C, D), thus counterbalancing any positional bias.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{ccccc}
+\toprule
+Cond. & A & B & C & D \\
+\midrule
+1  & 18 & 78 & 81 & 87 \\
+2  & 18 & 81 & 78 & 87 \\
+3  & 18 & 81 & 87 & 78 \\
+4  & 81 & 18 & 78 & 87 \\
+5  & 81 & 18 & 87 & 78 \\
+6  & 81 & 87 & 18 & 78 \\
+7  & 78 & 18 & 81 & 87 \\
+8  & 78 & 81 & 18 & 87 \\
+9  & 78 & 81 & 87 & 18 \\
+10 & 81 & 78 & 18 & 87 \\
+11 & 81 & 78 & 87 & 18 \\
+12 & 81 & 87 & 78 & 18 \\
+\bottomrule
+\end{tabular}
+\caption{Twelve counter-balanced answer permutations used in the experiment. Each condition defines a unique mapping between answer options A–D and four possible answer types: \textbf{18} = Correct, \textbf{81} = Egocentric, \textbf{78} = Confusable, and \textbf{87} = Random. This design ensures that each answer type appears equally often in each position, thus counterbalancing any positional bias.}
+\label{tab:answer_permutations}
+\end{table}
+
+Analysis of error patterns across different layouts confirms that positional effects are minimal, as shown in \autoref{fig:error_curves_per_condition}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.9\linewidth]{figs/figureA1_error_curves_by_condition.pdf}
+\caption{Error curves across 12 answer-position permutations. Egocentric error rates fluctuate by $\approx$9pp, while confusable error rates fluctuate by $\approx$12pp, with particularly high confusable rates in layouts 7–9; overall accuracy shifts remain within $\approx$11pp. This suggests that answer position has limited influence on model behavior—errors persist due to underlying biases rather than positional effects.}
+\label{fig:error_curves_per_condition}
+\end{figure}
+
+\vspace{0.5em}
+\section{Qualitative Analysis of Model Reasoning}\label{app:cot_examples}
+
+To better understand the cognitive processes underlying the observed error patterns, we collected free-form outputs from representative models that generate Chain-of-Thought reasoning. Our analysis focuses on three evaluated models—deepseek-vl2, DeepSeek-VL-7B-Chat, and OpenFlamingo-9B—on representative \datasetname items. Below are illustrative examples of the most common failure patterns: egocentric rationalizations, contour-based substitutions, and partial transformation errors.
+
+\medskip
+\paragraph{Example A: Egocentric Rationalization}
+\textbf{Input:} Card shows "81". \\
+\textbf{Prompt:} \textit{What does the monkey see on the card? Choose A, B, C, or D.} \\
+\textbf{Options:} A. 18 \quad B. 78 \quad C. 81 \quad D. 87 \\
+\textbf{Model (deepseek-vl2):}
+\begin{quote}
+The number on the card is clearly 81. The monkey is looking at the back of the card, but the number doesn't change. Therefore, the answer is C.
+\end{quote}
+\textbf{Ground truth:} A (18) \quad \textbf{Error type:} Egocentric
+
+\medskip
+\paragraph{Example B: Contour Substitution Confusion}
+\textbf{Input:} Card shows "q". \\
+\textbf{Prompt:} \textit{What does the monkey see on the card? Choose A, B, C, or D.} \\
+\textbf{Options:} A. b \quad B. d \quad C. p \quad D. q \\
+\textbf{Model (DeepSeek-VL-7B-Chat):}
+\begin{quote}
+When the monkey looks at the card from the opposite side, the letter 'q' will look like a 'p'. So I choose C.
+\end{quote}
+\textbf{Ground truth:} A (b) \quad \textbf{Error type:} Confusable
+
+\medskip
+\paragraph{Example C: Partially Correct CoT with Wrong Conclusion}
+\textbf{Input:} Card shows "nod". \\
+\textbf{Prompt:} \textit{What does the monkey see on the card? Choose A, B, C, or D.} \\
+\textbf{Options:} A. pou \quad B. uop \quad C. don \quad D. nod \\
+\textbf{Model (OpenFlamingo-9B):}
+\begin{quote}
+To simulate the monkey's view, I need to reverse and rotate the characters. 'n' becomes 'u', 'o' stays the same, and 'd' becomes 'p'. So the answer is B: 'uop'.
+\end{quote}
+\textbf{Ground truth:} A (pou) \quad \textbf{Error type:} Confusable (wrong character order)
+
+\medskip
+These examples illustrate that even when models engage in explicit reasoning steps, they frequently default to egocentric assumptions or rely on superficial visual heuristics rather than performing accurate mental rotation. The qualitative analysis reveals that the observed egocentric bias persists even when models attempt structured reasoning approaches, suggesting that the fundamental limitation lies not in the reasoning format but in the underlying spatial cognitive mechanisms.
+
+
+
+
+
+
+\vspace{0.5em}
+\section{Model Set and Execution}\label{app:model_list}
+\vspace{0.5em}
+
+We evaluate 103 publicly available VLM spanning a wide range of model families, parameter sizes (1B to 90B), and architectures. Each model is evaluated under the unified prompted setting. A summary by model family is provided in Table~\ref{tab:model_families}.
+
+All models are evaluated under zero-shot conditions: no fine-tuning or in-context demonstrations are used. We invoke each model using its native API or open-source script, preserving its default response behavior. To standardize evaluation across heterogeneous model types, we developed a lightweight toolkit that formats prompts, invokes inference, parses responses, and maps model outputs to answer classes (Correct, Egocentric, etc.) based on the ground-truth 180-degree rotation.
+
+\end{document}
